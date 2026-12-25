@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 const Signup = z.object({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
   lang: z.enum(["mn", "en"]),
-  distance: z.union([z.literal(50), z.literal(21), z.literal(5)]).nullish(),
   source: z.string().max(60).nullish(),
   // Hidden field that only bots fill in.
   website: z.string().max(200).optional(),
@@ -67,15 +66,15 @@ export async function POST(request: Request) {
   if (fromElsewhere(request)) return reply({ error: "origin" }, 403);
   const parsed = Signup.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return reply({ error: "email" }, 400);
-  const { email, lang, distance, source, website } = parsed.data;
+  const { email, lang, source, website } = parsed.data;
   try {
     const sql = await db();
     if (!website) {
       if (await overLimit(sql, request)) return reply({ error: "busy" }, 429);
       await sql`
-        INSERT INTO signups (email, lang, distance, source)
-        VALUES (${email}, ${lang}, ${distance ?? null}, ${source ?? null})
-        ON CONFLICT (email) DO UPDATE SET distance = COALESCE(EXCLUDED.distance, signups.distance)`;
+        INSERT INTO signups (email, lang, source)
+        VALUES (${email}, ${lang}, ${source ?? null})
+        ON CONFLICT (email) DO NOTHING`;
     }
     // Same answer for new and repeated emails, so nobody can test who signed up.
     return reply({ count: await countLamps(sql) });

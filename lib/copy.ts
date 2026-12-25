@@ -1,24 +1,24 @@
 export type Lang = "mn" | "en";
 
 export const DISTANCES = [50, 21, 5] as const;
-export type Distance = (typeof DISTANCES)[number];
 
+// \u2060 keeps "Crew-д" on one line.
 export const COPY = {
   mn: {
     name: "Мөсөн хүн",
     place: "Хөвсгөл нуур",
     date: "2027 оны 2-р сарын 27",
-    pick: "Зайгаа сонгоорой",
+    distances: "Гүйлтийн зай",
     km: "км",
     hint: "Мөсөн дээр дараарай",
-    title: "Гэрлээ асаа",
-    text: "Бүртгэл нээгдэхэд хамгийн түрүүнд чамд хэлье. И-мэйл бүр нууран дээр нэг гэрэл болж асна.",
+    title: "Moson Crew-\u2060д нэгдээрэй",
+    text: "Хөвсгөл нуурын өвлийн гүйлтийн хүлээлгийн жагсаалт. И-мэйлээ үлдээвэл бүртгэл нээгдэхэд хамгийн түрүүнд чамд мэдэгдэнэ.",
     email: "И-мэйл хаяг",
-    button: "Асаах",
-    sending: "Асааж байна",
+    button: "Нэгдэх",
+    sending: "Илгээж байна",
     note: "Зөвхөн Мөсөн хүний мэдээ илгээнэ. Хаягаа устгуулах бол",
-    doneTitle: "Чиний гэрэл аслаа",
-    doneText: (n: number) => `Нууран дээр одоо ${n} гэрэл асаж байна. Бүртгэл нээгдэхэд чам руу бичнэ.`,
+    doneTitle: "Чи Moson Crew-\u2060д нэгдлээ",
+    doneText: (n: number) => `Чиний гэрэл мөсөн дээр аслаа. Одоо нийт ${n} гэрэл асаж байна. Бүртгэл нээгдэхэд чам руу бичнэ.`,
     share: "Найздаа илгээх",
     copied: "Холбоосыг хуулсан",
     soundOn: "Дуу нээх",
@@ -33,18 +33,18 @@ export const COPY = {
     name: "Moson Hun",
     place: "Khuvsgul Lake",
     date: "27 February 2027",
-    pick: "Pick your distance",
+    distances: "Race distances",
     km: "km",
     hint: "Tap the ice",
-    title: "Light your lamp",
-    text: "You will hear first when registration opens. Every email becomes one light on the lake.",
+    title: "Join the Moson Crew",
+    text: "This is the waitlist for the winter run at Khuvsgul Lake. Leave your email and you will hear first when registration opens.",
     email: "Email address",
-    button: "Light it",
-    sending: "Lighting",
+    button: "Join waitlist",
+    sending: "Joining",
     note: "Only Moson Hun news. To have your email removed, write to",
-    doneTitle: "Your lamp is lit",
+    doneTitle: "You are in the Moson Crew",
     doneText: (n: number) =>
-      `${n === 1 ? "There is now 1 light" : `There are now ${n} lights`} on the lake. We will write when registration opens.`,
+      `Your lamp is lit in the ice${n === 1 ? ", the first one" : `, one of ${n}`}. We will write when registration opens.`,
     share: "Send to a friend",
     copied: "Link copied",
     soundOn: "Sound on",

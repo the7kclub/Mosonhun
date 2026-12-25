@@ -9,12 +9,9 @@ async function createTables(sql: postgres.Sql) {
       id SERIAL PRIMARY KEY,
       email TEXT NOT NULL UNIQUE,
       lang TEXT NOT NULL,
-      distance INTEGER,
       source TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )`;
-  // For a database made by the first version of this page, which had no distances.
-  await sql`ALTER TABLE signups ADD COLUMN IF NOT EXISTS distance INTEGER`;
   await sql`
     CREATE TABLE IF NOT EXISTS signup_rate (
       key TEXT PRIMARY KEY,

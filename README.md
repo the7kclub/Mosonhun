@@ -17,12 +17,10 @@ Next.js on Vercel, with sign-ups in a Postgres database.
 Open the database from Vercel's Storage tab, go to Neon's SQL editor and run:
 
 ```sql
-SELECT email, distance, lang, source, created_at FROM signups ORDER BY created_at DESC;
+SELECT email, lang, source, created_at FROM signups ORDER BY created_at DESC;
 ```
 
 To remove someone who asks: `DELETE FROM signups WHERE email = 'name@mail.com';`
-
-`distance` is 50, 21 or 5, or empty if the person did not pick one. If someone signs up again with another distance, the new one is kept.
 
 `source` comes from the link. `/?utm_source=instagram` is saved as `instagram`. `/?lang=en` opens the page in English.
 

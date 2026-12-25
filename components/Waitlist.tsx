@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { COPY, DISTANCES, type Distance, type Lang } from "@/lib/copy";
+import { COPY, DISTANCES, type Lang } from "@/lib/copy";
 import { startLake, type Lake } from "@/lib/scene";
 import { singIce } from "@/lib/sound";
 
@@ -11,7 +11,6 @@ type ErrorKey = keyof (typeof COPY)["mn"]["errors"];
 export default function Waitlist() {
   const [lang, setLang] = useState<Lang>("mn");
   const [email, setEmail] = useState("");
-  const [distance, setDistance] = useState<Distance | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<ErrorKey | null>(null);
   const [count, setCount] = useState(0);
@@ -70,7 +69,6 @@ export default function Waitlist() {
         body: JSON.stringify({
           email,
           lang,
-          distance,
           source: new URLSearchParams(location.search).get("utm_source")?.slice(0, 60),
           website: trap.current?.value,
         }),
@@ -124,16 +122,24 @@ export default function Waitlist() {
           <span>{t.date}</span>
         </p>
         <div className="lake-tools" data-ui>
-          <button type="button" className="lake-tool" aria-pressed={sound} onClick={toggleSound}>
-            {sound ? t.soundOff : t.soundOn}
+          <button type="button" className="lake-tool" aria-label={sound ? t.soundOff : t.soundOn} title={sound ? t.soundOff : t.soundOn} onClick={toggleSound}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
+              {sound ? <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /> : <path d="m16 9.5 5 5m0-5-5 5" />}
+            </svg>
           </button>
           <button
             type="button"
             className="lake-tool"
             lang={lang === "mn" ? "en" : "mn"}
+            aria-label={lang === "mn" ? "English" : "Монгол"}
+            title={lang === "mn" ? "English" : "Монгол"}
             onClick={() => setLang(lang === "mn" ? "en" : "mn")}
           >
-            {lang === "mn" ? "English" : "Монгол"}
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18M12 3c2.6 2.5 3.8 5.5 3.8 9s-1.2 6.5-3.8 9c-2.6-2.5-3.8-5.5-3.8-9S9.4 5.5 12 3z" />
+            </svg>
           </button>
         </div>
       </header>
@@ -160,23 +166,15 @@ export default function Waitlist() {
             <div className="lake-words">
               <h2>{t.title}</h2>
               <p>{t.text}</p>
+              <ul className="lake-km" aria-label={t.distances}>
+                {DISTANCES.map((km) => (
+                  <li key={km}>
+                    <b>{km}</b> {t.km}
+                  </li>
+                ))}
+              </ul>
             </div>
             <form className="lake-form" onSubmit={submit} noValidate>
-              <fieldset className="lake-km">
-                <legend>{t.pick}</legend>
-                {DISTANCES.map((km) => (
-                  <label key={km}>
-                    <input
-                      type="radio"
-                      name="distance"
-                      value={km}
-                      checked={distance === km}
-                      onChange={() => setDistance(km)}
-                    />
-                    <b>{km}</b> {t.km}
-                  </label>
-                ))}
-              </fieldset>
               <div className="lake-line" data-lit={EMAIL.test(email.trim())}>
                 <label className="lake-hidden" htmlFor="email">
                   {t.email}

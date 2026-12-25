@@ -16,7 +16,7 @@ export async function GET() {
   return new Response(`\uFEFF${csv}`, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="moson-hun-waitlist-${when(new Date()).slice(0, 10)}.csv"`,
+      "content-disposition": `attachment; filename="moson-hun-50-waitlist-${when(new Date()).slice(0, 10)}.csv"`,
       "cache-control": "no-store",
     },
   });

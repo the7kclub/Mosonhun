@@ -8,7 +8,7 @@ import "./list.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Waitlist | Moson Hun",
+  title: "Waitlist | Moson Hun 50",
   description: "Private page.",
   robots: { index: false, follow: false },
 };

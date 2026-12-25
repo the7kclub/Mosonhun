@@ -1,4 +1,4 @@
-# Moson Hun waitlist
+# Moson Hun 50 waitlist
 
 One interactive page that collects emails. The visitor carries a headlamp across the dark lake, and every sign-up adds one more lamp around the name in the ice.
 

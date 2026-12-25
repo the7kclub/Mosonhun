@@ -4,7 +4,7 @@ export const DISTANCES = [50, 21, 5] as const;
 
 export const COPY = {
   mn: {
-    name: "Мөсөн хүн",
+    name: "Мөсөн Хүн 50",
     motto: "Хүйтэн харгуй",
     place: "Хөвсгөл нуур",
     date: "2027 оны 2-р сарын 27",
@@ -16,7 +16,7 @@ export const COPY = {
     email: "И-мэйл хаяг",
     button: "Нэгдэх",
     sending: "Илгээж байна",
-    note: "Зөвхөн Мөсөн хүний мэдээ илгээнэ. Хаягаа устгуулах бол",
+    note: 'Зөвхөн "Мөсөн Хүн 50"-ийн мэдээ илгээнэ. Хаягаа устгуулах бол',
     doneTitle: "Чи жагсаалтад нэгдлээ",
     doneText: (n: number) => `Чиний гэрэл мөсөн дээр аслаа. Одоо нийт ${n} гэрэл асаж байна. Бүртгэл нээгдэхэд чам руу бичнэ.`,
     share: "Найздаа илгээх",
@@ -30,7 +30,7 @@ export const COPY = {
     },
   },
   en: {
-    name: "Moson Hun",
+    name: "Moson Hun 50",
     motto: "The Cold Way",
     place: "Khuvsgul Lake",
     date: "27 February 2027",
@@ -42,7 +42,7 @@ export const COPY = {
     email: "Email address",
     button: "Join waitlist",
     sending: "Joining",
-    note: "Only Moson Hun news. To have your email removed, write to",
+    note: 'Only "Moson Hun 50" news. To have your email removed, write to',
     doneTitle: "You are on the waitlist",
     doneText: (n: number) =>
       `Your lamp is lit in the ice${n === 1 ? ", the first one" : `, one of ${n}`}. We will write when registration opens.`,

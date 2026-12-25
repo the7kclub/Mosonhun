@@ -10,7 +10,7 @@ type Box = { x: number; y: number; w: number; h: number };
 
 export type Lake = {
   setCount(n: number): void;
-  setLogo(url: string): void;
+  setLogo(nameUrl: string, mottoUrl: string): void;
   /** 0 to 1: how strongly the visitor's own lamp burns. */
   setPower(v: number): void;
   /** The visitor's runner leaves the pointer and joins the loop. */
@@ -569,9 +569,9 @@ export function startLake(
       count = n;
       requestDraw();
     },
-    setLogo(url) {
+    setLogo(nameUrl, mottoUrl) {
       const ask = ++logoAsk;
-      void Promise.all([loadImage(url), loadImage("/assets/motto.svg")]).then(([image, motto]) => {
+      void Promise.all([loadImage(nameUrl), loadImage(mottoUrl)]).then(([image, motto]) => {
         if (dead || ask !== logoAsk) return;
         logo = compose(image, motto);
         findEmber(image, logo);

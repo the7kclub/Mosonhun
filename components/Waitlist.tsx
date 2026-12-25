@@ -44,7 +44,7 @@ export default function Waitlist() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    lake.current?.setLogo(`/assets/logo-${lang}.svg`);
+    lake.current?.setLogo(`/assets/logo-${lang}.svg`, `/assets/motto-${lang}.svg`);
   }, [lang]);
 
   useEffect(() => {
@@ -114,7 +114,7 @@ export default function Waitlist() {
     <main ref={root} className="lake">
       <canvas ref={ice} className="lake-layer lake-ice" aria-hidden="true" />
       <canvas ref={top} className="lake-layer" aria-hidden="true" />
-      <h1 className="lake-hidden">{t.name}. The Cold Way</h1>
+      <h1 className="lake-hidden">{t.name}. {t.motto}</h1>
 
       <header className="lake-head">
         <p className="lake-place">
@@ -210,8 +210,8 @@ export default function Waitlist() {
                 ) : (
                   <>
                     {t.note}{" "}
-                    <a href="https://www.instagram.com/the.7k.club/" target="_blank" rel="noreferrer">
-                      @the.7k.club
+                    <a href="https://www.instagram.com/mosonhun.race" target="_blank" rel="noreferrer">
+                      @mosonhun.race
                     </a>
                   </>
                 )}

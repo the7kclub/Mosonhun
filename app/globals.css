@@ -134,8 +134,8 @@
   margin: 0;
   font-family: "Lake Rubik", system-ui, sans-serif;
   font-weight: 900;
-  font-size: clamp(32px, 4vw, 58px);
-  line-height: 1.02;
+  font-size: clamp(27px, 3vw, 46px);
+  line-height: 1.06;
   letter-spacing: -0.02em;
   text-wrap: balance;
   outline: none;

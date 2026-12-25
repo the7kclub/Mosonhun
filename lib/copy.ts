@@ -2,22 +2,22 @@ export type Lang = "mn" | "en";
 
 export const DISTANCES = [50, 21, 5] as const;
 
-// \u2060 keeps "Crew-д" on one line.
 export const COPY = {
   mn: {
     name: "Мөсөн хүн",
+    motto: "Хүйтэн харгуй",
     place: "Хөвсгөл нуур",
     date: "2027 оны 2-р сарын 27",
     distances: "Гүйлтийн зай",
     km: "км",
     hint: "Мөсөн дээр дараарай",
-    title: "Moson Crew-\u2060д нэгдээрэй",
-    text: "Хөвсгөл нуурын өвлийн гүйлтийн хүлээлгийн жагсаалт. И-мэйлээ үлдээвэл бүртгэл нээгдэхэд хамгийн түрүүнд чамд мэдэгдэнэ.",
+    title: "Хүлээлгийн жагсаалтад нэгдээрэй",
+    text: "Хөвсгөл нуурын өвлийн гүйлт. И-мэйлээ үлдээвэл бүртгэл нээгдэхэд хамгийн түрүүнд чамд мэдэгдэнэ.",
     email: "И-мэйл хаяг",
     button: "Нэгдэх",
     sending: "Илгээж байна",
     note: "Зөвхөн Мөсөн хүний мэдээ илгээнэ. Хаягаа устгуулах бол",
-    doneTitle: "Чи Moson Crew-\u2060д нэгдлээ",
+    doneTitle: "Чи жагсаалтад нэгдлээ",
     doneText: (n: number) => `Чиний гэрэл мөсөн дээр аслаа. Одоо нийт ${n} гэрэл асаж байна. Бүртгэл нээгдэхэд чам руу бичнэ.`,
     share: "Найздаа илгээх",
     copied: "Холбоосыг хуулсан",
@@ -31,18 +31,19 @@ export const COPY = {
   },
   en: {
     name: "Moson Hun",
+    motto: "The Cold Way",
     place: "Khuvsgul Lake",
     date: "27 February 2027",
     distances: "Race distances",
     km: "km",
     hint: "Tap the ice",
-    title: "Join the Moson Crew",
-    text: "This is the waitlist for the winter run at Khuvsgul Lake. Leave your email and you will hear first when registration opens.",
+    title: "Join our waitlist",
+    text: "A winter run at Khuvsgul Lake. Leave your email and you will hear first when registration opens.",
     email: "Email address",
     button: "Join waitlist",
     sending: "Joining",
     note: "Only Moson Hun news. To have your email removed, write to",
-    doneTitle: "You are in the Moson Crew",
+    doneTitle: "You are on the waitlist",
     doneText: (n: number) =>
       `Your lamp is lit in the ice${n === 1 ? ", the first one" : `, one of ${n}`}. We will write when registration opens.`,
     share: "Send to a friend",

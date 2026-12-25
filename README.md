@@ -38,7 +38,7 @@ Open the database from Vercel's Storage tab, go to Neon's SQL editor and run: `D
 | All words, the date and the distances | `lib/copy.ts` |
 | Colours, sizes, layout | `app/globals.css` |
 | The lake, runners, lamps and cracks | `lib/scene.ts` |
-| The ice sound | `lib/sound.ts` |
+| The ice sounds | `lib/sound.ts`, `public/assets/ice/` |
 | Browser title and link preview text | `app/layout.tsx` |
 | Link preview picture | `app/opengraph-image.jpg` |
 | Saving emails | `app/api/lamp/route.ts`, `lib/db.ts` |

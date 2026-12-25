@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { COPY, DISTANCES, type Lang } from "@/lib/copy";
 import { startLake, type Lake } from "@/lib/scene";
-import { singIce } from "@/lib/sound";
+import { crackIce } from "@/lib/sound";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 type ErrorKey = keyof (typeof COPY)["mn"]["errors"];
@@ -35,8 +35,8 @@ export default function Waitlist() {
   const t = COPY[lang];
 
   useEffect(() => {
-    const scene = startLake(root.current!, ice.current!, top.current!, banner.current!, (strength) => {
-      if (soundRef.current) singIce(strength);
+    const scene = startLake(root.current!, ice.current!, top.current!, banner.current!, (strength, side) => {
+      if (soundRef.current) void crackIce(strength, side);
     }, () => setHint(false));
     lake.current = scene;
     if (new URLSearchParams(location.search).get("lang") === "en") setLang("en");
@@ -88,7 +88,7 @@ export default function Waitlist() {
       setState("done");
       lake.current?.setCount(result.count);
       lake.current?.join();
-      if (soundRef.current) singIce(1);
+      if (soundRef.current) void crackIce(1);
     } catch {
       setError("failed");
       setState("idle");
@@ -112,7 +112,7 @@ export default function Waitlist() {
   function toggleSound() {
     soundRef.current = !sound;
     setSound(!sound);
-    if (!sound) singIce(0.7);
+    if (!sound) void crackIce(0.7);
   }
 
   return (

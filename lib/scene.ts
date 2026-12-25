@@ -7,6 +7,7 @@
 type Point = { x: number; y: number };
 
 const EDGE = 16; // how close to the edge of the ice the runner may come
+const TAP = 8; // a finger that moves less than this has tapped, not dragged
 const REST = 3500; // milliseconds it waits after a touch before running on
 type Crack = { lines: { pts: Point[]; start: number }[]; born: number };
 type Step = Point & { a: number; born: number };
@@ -115,7 +116,7 @@ export function startLake(
   iceCanvas: HTMLCanvasElement,
   topCanvas: HTMLCanvasElement,
   banner: HTMLElement,
-  onCrack: (strength: number) => void,
+  onCrack: (strength: number, side: number) => void,
   onGrab: () => void,
 ): Lake {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -156,6 +157,7 @@ export function startLake(
   const grip: Point = { x: 0, y: 0 }; // where the hand holds, from the runner's centre
   const slide: Point = { x: 0, y: 0 }; // pixels a millisecond after a throw
   let handAt = 0;
+  let heldFrom = { x: 0, y: 0, at: 0 }; // to tell a tap on the runner from a hold
   let raf = 0;
   let last = 0;
   let phase = 0;
@@ -620,6 +622,10 @@ export function startLake(
       handAt = event.timeStamp;
       slide.x += ((target.x - before.x) / dt - slide.x) * 0.5;
       slide.y += ((target.y - before.y) / dt - slide.y) * 0.5;
+      if (!everGrabbed && Math.hypot(p.x - heldFrom.x, p.y - heldFrom.y) > TAP) {
+        everGrabbed = true;
+        onGrab();
+      }
       if (still) requestDraw();
     } else if (pressing) {
       aim(p);
@@ -628,20 +634,26 @@ export function startLake(
       root.style.cursor = !inPanel(event) && reaches(p, false) ? "grab" : "";
     }
   }
+  function crackAt(p: Point) {
+    cracks.push(growCrack(p, Math.min(W, H) * 0.42));
+    if (cracks.length > 6) cracks.shift();
+    onCrack(0.6 + Math.random() * 0.4, (p.x / W) * 2 - 1);
+    requestDraw();
+  }
   function onPress(event: PointerEvent) {
     if (inPanel(event) || !event.isPrimary || event.button !== 0) return;
     const p = spot(event);
     root.setPointerCapture(event.pointerId);
     slide.x = slide.y = 0;
     if (reaches(p, event.pointerType !== "mouse")) {
-      grabbed = everGrabbed = true;
+      grabbed = true;
       grip.x = p.x - me.x;
       grip.y = p.y - me.y;
       target.x = me.x;
       target.y = me.y;
       handAt = event.timeStamp;
+      heldFrom = { x: p.x, y: p.y, at: event.timeStamp };
       root.style.cursor = "grabbing";
-      onGrab();
       requestDraw();
       return;
     }
@@ -649,15 +661,15 @@ export function startLake(
       pressing = true;
       aim(p);
     }
-    cracks.push(growCrack(p, Math.min(W, H) * 0.42));
-    if (cracks.length > 6) cracks.shift();
-    onCrack(0.6 + Math.random() * 0.4);
-    requestDraw();
+    crackAt(p);
   }
 
   function onLetGo(event: PointerEvent) {
     if (!event.isPrimary || !(grabbed || pressing)) return;
     if (grabbed) {
+      const p = spot(event);
+      const tapped = event.timeStamp - heldFrom.at < 250 && Math.hypot(p.x - heldFrom.x, p.y - heldFrom.y) <= TAP;
+      if (tapped && event.type === "pointerup") crackAt(p);
       // held still before letting go: set down, not thrown
       const speed = Math.hypot(slide.x, slide.y);
       const keep = still || event.timeStamp - handAt > 90 ? 0 : Math.min(1, 1.6 / (speed || 1));

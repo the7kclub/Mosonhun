@@ -36,9 +36,8 @@ export default function Waitlist() {
 
   useEffect(() => {
     const scene = startLake(root.current!, ice.current!, top.current!, banner.current!, (strength) => {
-      setHint(false);
       if (soundRef.current) singIce(strength);
-    });
+    }, () => setHint(false));
     lake.current = scene;
     if (new URLSearchParams(location.search).get("lang") === "en") setLang("en");
     fetch("/api/lamp")

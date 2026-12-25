@@ -1,9 +1,13 @@
-// The lake at night, seen from above. The visitor carries one headlamp; every
+// The lake at night, seen from above. One runner is the visitor's own: grab it and
+// drag it, throw it so it slides, or tap the ice to send it somewhere. Every
 // sign-up is another lamp running the loop around the name frozen in the ice.
 // Three layers: a small light map (2D) feeds the ice shader (WebGL), and runners,
 // footprints and cracks are drawn on top (2D).
 
 type Point = { x: number; y: number };
+
+const EDGE = 16; // how close to the edge of the ice the runner may come
+const REST = 3500; // milliseconds it waits after a touch before running on
 type Crack = { lines: { pts: Point[]; start: number }[]; born: number };
 type Step = Point & { a: number; born: number };
 type Box = { x: number; y: number; w: number; h: number };
@@ -13,7 +17,7 @@ export type Lake = {
   setLogo(nameUrl: string, mottoUrl: string): void;
   /** 0 to 1: how strongly the visitor's own lamp burns. */
   setPower(v: number): void;
-  /** The visitor's runner leaves the pointer and joins the loop. */
+  /** The visitor's runner joins the loop. */
   join(): void;
   destroy(): void;
 };
@@ -112,6 +116,7 @@ export function startLake(
   topCanvas: HTMLCanvasElement,
   banner: HTMLElement,
   onCrack: (strength: number) => void,
+  onGrab: () => void,
 ): Lake {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const top = topCanvas.getContext("2d")!;
@@ -142,7 +147,15 @@ export function startLake(
   let joinAt = 0;
   let loopPos = 0;
   let settled = false;
-  let touched = false;
+  // The runner goes its own way until this time, then after every touch rests a moment.
+  let ownWayAt = 0;
+  let grabbed = false; // in the visitor's hand right now
+  let everGrabbed = false;
+  let pressing = false; // a finger is down on bare ice and the runner follows it
+  let lift = 0; // 0 on the ice, 1 in the hand
+  const grip: Point = { x: 0, y: 0 }; // where the hand holds, from the runner's centre
+  const slide: Point = { x: 0, y: 0 }; // pixels a millisecond after a throw
+  let handAt = 0;
   let raf = 0;
   let last = 0;
   let phase = 0;
@@ -323,14 +336,47 @@ export function startLake(
     c.drawImage(s, x - r, y - r, r * 2, r * 2);
   };
 
+  /** Where the ice ends and the sign-up panel begins. */
+  const floor = () => H - banner.offsetHeight;
+
   function move(now: number, dt: number) {
+    steps = steps.filter((s) => now - s.born < 9000);
+    lift += ((grabbed ? 1 : 0) - lift) * Math.min(1, dt * 0.016);
+    if (grabbed) {
+      const dx = target.x - me.x;
+      const dy = target.y - me.y;
+      const far = Math.hypot(dx, dy);
+      if (far > 1.5) turnTo(Math.atan2(dy, dx), dt);
+      me.x += dx * Math.min(1, dt * 0.045);
+      me.y += dy * Math.min(1, dt * 0.045);
+      me.speed = 0;
+      phase += dt * 0.022; // legs keep running in the air
+      lean(dt);
+      return;
+    }
+    if (Math.hypot(slide.x, slide.y) > 0.03) {
+      me.x += slide.x * dt;
+      me.y += slide.y * dt;
+      const edge = { x: clamp(me.x, EDGE, W - EDGE), y: clamp(me.y, EDGE, floor() - EDGE) };
+      if (edge.x !== me.x) slide.x *= -0.5;
+      if (edge.y !== me.y) slide.y *= -0.5;
+      me.x = target.x = edge.x;
+      me.y = target.y = edge.y;
+      const drag = Math.exp(-dt * 0.0026);
+      slide.x *= drag;
+      slide.y *= drag;
+      me.a += slide.x * dt * 0.012; // spins a little, it is ice
+      ownWayAt = now + REST;
+      lean(dt);
+      return;
+    }
     if (joined) {
       loopPos += dt * 0.000014 * (settled ? 1 : 0);
       const p = loop(loopPos % 1);
       target.x = p.x;
       target.y = p.y;
-    } else if (!touched) {
-      // nobody has touched the ice yet: the runner looks around by itself
+    } else if (!pressing && now > ownWayAt) {
+      // nobody is playing with it: the runner looks around by itself
       const p = loop(0.42 + now * 0.000022);
       target.x = p.x;
       target.y = p.y;
@@ -342,9 +388,7 @@ export function startLake(
     const want = far < 3 ? 0 : Math.min(top_, far * 0.0045);
     me.speed += (want - me.speed) * Math.min(1, dt * 0.009);
     if (far > 3) {
-      const heading = Math.atan2(dy, dx);
-      const turn = Math.atan2(Math.sin(heading - me.a), Math.cos(heading - me.a));
-      me.a += turn * Math.min(1, dt * 0.011);
+      turnTo(Math.atan2(dy, dx), dt);
       const go = Math.min(far, me.speed * dt);
       me.x += (dx / far) * go;
       me.y += (dy / far) * go;
@@ -362,7 +406,13 @@ export function startLake(
         born: now,
       });
     }
-    steps = steps.filter((s) => now - s.born < 9000);
+    lean(dt);
+  }
+  function turnTo(heading: number, dt: number) {
+    me.a += Math.atan2(Math.sin(heading - me.a), Math.cos(heading - me.a)) * Math.min(1, dt * 0.011);
+  }
+  // The deep ice shifts a little against the surface as the runner moves.
+  function lean(dt: number) {
     par.x += ((me.x / W - 0.5) * 0.02 - par.x) * Math.min(1, dt * 0.004);
     par.y += ((me.y / H - 0.5) * 0.02 - par.y) * Math.min(1, dt * 0.004);
   }
@@ -372,7 +422,7 @@ export function startLake(
     const dt = Math.min(50, now - (last || now));
     last = now;
     if (still) {
-      const p = joined ? loop(loopPos % 1) : target;
+      const p = joined && !grabbed ? loop(loopPos % 1) : target;
       me.x = p.x;
       me.y = p.y;
       shownPower = power;
@@ -480,7 +530,17 @@ export function startLake(
         body(p, Math.atan2(next.y - p.y, next.x - p.x), now * 0.009 + i * 2, size * 0.42, 0.9);
       }
     });
-    body(me, me.a, phase, size * 0.95, 1);
+    if (!everGrabbed && !still) {
+      // a quiet ring says: this one can be held
+      const t = (now % 2200) / 2200;
+      top.globalAlpha = 0.75 * (1 - t) ** 1.5;
+      top.strokeStyle = "#d3f0f7";
+      top.lineWidth = 2;
+      top.beginPath();
+      top.arc(me.x, me.y, 15 + t * 22, 0, TAU);
+      top.stroke();
+    }
+    body(me, me.a, phase, size * (0.95 + lift * 0.4), 1);
     top.globalCompositeOperation = "lighter";
     for (const p of lamps) sprite(top, spark, p.x, p.y, small ? 11 : 14, 0.95);
     const hx = me.x + Math.cos(me.a) * 6 * size;
@@ -539,29 +599,102 @@ export function startLake(
     if (!raf && !dead) raf = requestAnimationFrame(draw);
   }
 
-  function onPointer(event: PointerEvent) {
-    if (joined || (event.target as Element).closest("[data-ui]")) return;
+  const inPanel = (event: Event) => !!(event.target as Element).closest("[data-ui]");
+  function spot(event: { clientX: number; clientY: number }): Point {
     const r = root.getBoundingClientRect();
-    target.x = clamp(event.clientX - r.left, 12, W - 12);
-    target.y = clamp(event.clientY - r.top, 12, H - 12);
-    touched = true;
-    if (still) requestDraw();
+    return { x: event.clientX - r.left, y: event.clientY - r.top };
+  }
+  /** Is this close enough to pick the runner up? Fingers get more room than a mouse. */
+  const reaches = (p: Point, touch: boolean) => Math.hypot(p.x - me.x, p.y - me.y) < (touch ? 52 : 34);
+  function aim(p: Point) {
+    target.x = clamp(p.x, EDGE, W - EDGE);
+    target.y = clamp(p.y, EDGE, floor() - EDGE);
+  }
+
+  function onMove(event: PointerEvent) {
+    const p = spot(event);
+    if (grabbed) {
+      const before = { x: target.x, y: target.y };
+      aim({ x: p.x - grip.x, y: p.y - grip.y });
+      const dt = Math.max(4, event.timeStamp - handAt);
+      handAt = event.timeStamp;
+      slide.x += ((target.x - before.x) / dt - slide.x) * 0.5;
+      slide.y += ((target.y - before.y) / dt - slide.y) * 0.5;
+      if (still) requestDraw();
+    } else if (pressing) {
+      aim(p);
+      if (still) requestDraw();
+    } else if (event.pointerType === "mouse") {
+      root.style.cursor = !inPanel(event) && reaches(p, false) ? "grab" : "";
+    }
   }
   function onPress(event: PointerEvent) {
-    if ((event.target as Element).closest("[data-ui]")) return;
-    onPointer(event);
-    const r = root.getBoundingClientRect();
-    cracks.push(growCrack({ x: event.clientX - r.left, y: event.clientY - r.top }, Math.min(W, H) * 0.42));
+    if (inPanel(event) || !event.isPrimary || event.button !== 0) return;
+    const p = spot(event);
+    root.setPointerCapture(event.pointerId);
+    slide.x = slide.y = 0;
+    if (reaches(p, event.pointerType !== "mouse")) {
+      grabbed = everGrabbed = true;
+      grip.x = p.x - me.x;
+      grip.y = p.y - me.y;
+      target.x = me.x;
+      target.y = me.y;
+      handAt = event.timeStamp;
+      root.style.cursor = "grabbing";
+      onGrab();
+      requestDraw();
+      return;
+    }
+    if (!joined) {
+      pressing = true;
+      aim(p);
+    }
+    cracks.push(growCrack(p, Math.min(W, H) * 0.42));
     if (cracks.length > 6) cracks.shift();
     onCrack(0.6 + Math.random() * 0.4);
     requestDraw();
   }
 
+  function onLetGo(event: PointerEvent) {
+    if (!event.isPrimary || !(grabbed || pressing)) return;
+    if (grabbed) {
+      // held still before letting go: set down, not thrown
+      const speed = Math.hypot(slide.x, slide.y);
+      const keep = still || event.timeStamp - handAt > 90 ? 0 : Math.min(1, 1.6 / (speed || 1));
+      slide.x *= keep;
+      slide.y *= keep;
+      root.style.cursor = event.pointerType === "mouse" ? "grab" : "";
+      if (joined) nearestOnLoop();
+    }
+    grabbed = pressing = false;
+    ownWayAt = performance.now() + REST;
+    requestDraw();
+  }
+  // Holding the runner must not scroll the page; the rest of the ice still may.
+  function onTouch(event: TouchEvent) {
+    if (!inPanel(event) && reaches(spot(event.touches[0]), true)) event.preventDefault();
+  }
+  function nearestOnLoop() {
+    settled = false;
+    let best = Infinity;
+    for (let u = 0; u < 1; u += 0.01) {
+      const p = loop(u);
+      const far = Math.hypot(p.x - me.x, p.y - me.y);
+      if (far < best) {
+        best = far;
+        loopPos = u;
+      }
+    }
+  }
+
   const watcher = new ResizeObserver(resize);
   watcher.observe(root);
   watcher.observe(banner);
-  root.addEventListener("pointermove", onPointer);
+  root.addEventListener("pointermove", onMove);
   root.addEventListener("pointerdown", onPress);
+  root.addEventListener("pointerup", onLetGo);
+  root.addEventListener("pointercancel", onLetGo);
+  root.addEventListener("touchstart", onTouch, { passive: false });
 
   let logoAsk = 0;
   return {
@@ -586,16 +719,7 @@ export function startLake(
     join() {
       joined = true;
       joinAt = performance.now();
-      // join at the nearest point of the loop
-      let best = Infinity;
-      for (let u = 0; u < 1; u += 0.01) {
-        const p = loop(u);
-        const far = Math.hypot(p.x - me.x, p.y - me.y);
-        if (far < best) {
-          best = far;
-          loopPos = u;
-        }
-      }
+      nearestOnLoop();
       power = 1;
       requestDraw();
     },
@@ -603,8 +727,11 @@ export function startLake(
       dead = true;
       cancelAnimationFrame(raf);
       watcher.disconnect();
-      root.removeEventListener("pointermove", onPointer);
+      root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerdown", onPress);
+      root.removeEventListener("pointerup", onLetGo);
+      root.removeEventListener("pointercancel", onLetGo);
+      root.removeEventListener("touchstart", onTouch);
     },
   };
 }

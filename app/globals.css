@@ -1,0 +1,379 @@
+@font-face {
+  font-family: "Lake Rubik";
+  src: url("/assets/Rubik.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lake Manrope";
+  src: url("/assets/Manrope.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+.lake {
+  --deep: #0b1e2d;
+  --frost: #d3f0f7;
+  --ember: #ffb45a;
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #081521 url("/assets/deep.webp") center / 900px;
+  background-blend-mode: multiply;
+  color: var(--frost);
+  font-family: "Lake Manrope", system-ui, sans-serif;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lake * {
+  box-sizing: border-box;
+}
+.lake-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lake-ice {
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+.lake[data-ice="ready"] .lake-ice {
+  opacity: 1;
+}
+.lake-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lake-head {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px clamp(20px, 3.4vw, 52px);
+  pointer-events: none;
+}
+.lake-place {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.lake-place span {
+  display: block;
+  color: var(--ember);
+}
+.lake-tools {
+  display: flex;
+  gap: 8px;
+  margin: -10px -12px 0 0;
+  pointer-events: auto;
+}
+.lake-tool {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  text-underline-offset: 5px;
+  white-space: nowrap;
+}
+.lake-tool:hover {
+  text-decoration: underline;
+}
+
+.lake-hint {
+  position: relative;
+  margin: auto 0 18px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 600;
+  text-shadow: 0 1px 8px #04101c;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+.lake-hint[data-gone="true"] {
+  opacity: 0;
+}
+
+.lake-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(28px, 5vw, 88px);
+  align-items: center;
+  min-height: 196px;
+  padding: 30px clamp(20px, 3.4vw, 52px);
+  background: rgb(7 20 33 / 0.9);
+  border-top: 1px solid rgb(211 240 247 / 0.22);
+  user-select: text;
+}
+.lake-banner h2 {
+  margin: 0;
+  font-family: "Lake Rubik", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(32px, 4vw, 58px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  outline: none;
+}
+.lake-banner p {
+  margin: 10px 0 0;
+  max-width: 50ch;
+  font-size: 16px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* the three distances: pick one, or none */
+.lake-km {
+  display: flex;
+  gap: clamp(22px, 3vw, 44px);
+  min-width: 0;
+  margin: 0 0 4px;
+  padding: 0;
+  border: 0;
+}
+.lake-km legend {
+  padding: 0 0 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lake-km label {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 48px;
+  font-size: 16px;
+  font-weight: 700;
+  border-bottom: 3px solid rgb(211 240 247 / 0.28);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.lake-km input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.lake-km b {
+  font-family: "Lake Rubik", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.lake-km label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  background: var(--ember);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s;
+}
+.lake-km label:hover::after {
+  transform: scaleX(0.3);
+}
+.lake-km label:has(:checked) {
+  color: var(--ember);
+}
+.lake-km label:has(:checked)::after {
+  transform: scaleX(1);
+}
+.lake-km label:has(:focus-visible) {
+  outline: 3px solid var(--ember);
+  outline-offset: 4px;
+}
+
+.lake-line {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 3px solid rgb(211 240 247 / 0.55);
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.lake-line:focus-within {
+  border-color: var(--frost);
+}
+.lake-line[data-lit="true"] {
+  border-color: var(--ember);
+  box-shadow: 0 14px 26px -16px rgb(255 180 90 / 0.8);
+}
+.lake-line input {
+  flex: 1;
+  min-width: 0;
+  height: 68px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  caret-color: var(--ember);
+  font: inherit;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 600;
+}
+.lake-line input::placeholder {
+  color: rgb(211 240 247 / 0.68);
+  opacity: 1;
+}
+.lake-line input:-webkit-autofill {
+  -webkit-text-fill-color: #fff;
+  transition: background-color 99999s;
+}
+.lake-line button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 0 0 20px;
+  border: 0;
+  background: none;
+  color: var(--frost);
+  font-family: "Lake Rubik", system-ui, sans-serif;
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+/* the headlamp from the logo, unlit until the email is complete */
+.lake-line button i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid currentColor;
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+.lake-line[data-lit="true"] button {
+  color: var(--ember);
+}
+.lake-line[data-lit="true"] button i {
+  background: #fff3dc;
+  border-color: var(--ember);
+  box-shadow: 0 0 22px 6px rgb(255 180 90 / 0.65);
+}
+.lake-line button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.lake-banner .lake-note {
+  min-height: 21px;
+  max-width: none;
+  font-size: 14px;
+  color: rgb(211 240 247 / 0.82);
+}
+.lake-banner .lake-note[data-error="true"] {
+  color: #fff;
+  font-weight: 700;
+}
+.lake-note a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.lake-done {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+.lake-done h2 {
+  color: var(--ember);
+}
+.lake-share {
+  flex: none;
+  min-height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--frost);
+  color: #1f3389;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lake-share:hover {
+  background: #fff;
+}
+.lake :is(button, a):focus-visible {
+  outline: 3px solid var(--ember);
+  outline-offset: 4px;
+}
+
+@media (max-width: 360px) {
+  .lake-place {
+    font-size: 14px;
+  }
+  .lake-tool {
+    padding: 0 7px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 760px) {
+  .lake {
+    min-height: 640px;
+  }
+  .lake-head {
+    padding-top: 18px;
+  }
+  .lake-banner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 22px 20px max(18px, env(safe-area-inset-bottom));
+  }
+  .lake-line input {
+    height: 58px;
+  }
+  .lake-banner .lake-note {
+    min-height: 42px;
+  }
+  .lake-done {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lake * {
+    transition: none !important;
+  }
+}
+@media (max-height: 600px) {
+  .lake-hint {
+    display: none;
+  }
+}
+
+body {
+  margin: 0;
+  background: #081521;
+}

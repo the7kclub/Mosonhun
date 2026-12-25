@@ -14,15 +14,22 @@ Next.js on Vercel, with sign-ups in a Postgres database.
 
 ## See the emails
 
-Open the database from Vercel's Storage tab, go to Neon's SQL editor and run:
+Open `/list` on your site and type the password. It shows everyone who joined, how many came from each link, and a button that downloads the list for Excel.
 
-```sql
-SELECT email, lang, source, created_at FROM signups ORDER BY created_at DESC;
-```
+The password is `LIST_PASSWORD` under Environment Variables in Vercel. Use at least 12 characters, and redeploy after you add or change it. Changing it signs everyone out.
 
-To remove someone who asks: `DELETE FROM signups WHERE email = 'name@mail.com';`
+## Know where people came from
 
-`source` comes from the link. `/?utm_source=instagram` is saved as `instagram`. `/?lang=en` opens the page in English.
+Put a different link in each place. The word after `from=` is saved with the email:
+
+- 7K's bio: `/?from=7k-bio`
+- Moson Hun's bio: `/?from=mosonhun-bio`
+
+`/list` makes new ones. The page's own share button uses `friend`. `/?lang=en` opens the page in English, and `/?from=7k-bio&lang=en` does both.
+
+## Remove someone
+
+Open the database from Vercel's Storage tab, go to Neon's SQL editor and run: `DELETE FROM signups WHERE email = 'name@mail.com';`
 
 ## Change things
 

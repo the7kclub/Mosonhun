@@ -1,0 +1,168 @@
+.list {
+  --frost: #d3f0f7;
+  --ember: #ffb45a;
+  --line: rgb(211 240 247 / 0.2);
+  max-width: 1080px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 40px clamp(20px, 4vw, 48px) 72px;
+  box-sizing: border-box;
+  color: var(--frost);
+  font: 500 16px/1.5 "Lake Manrope", system-ui, sans-serif;
+}
+.list * {
+  box-sizing: border-box;
+}
+.list-small {
+  max-width: 460px;
+  padding-top: 18vh;
+}
+.list h1 {
+  margin: 0;
+  font: 900 clamp(28px, 4vw, 44px) / 1.1 "Lake Rubik", system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.list h2 {
+  margin: 0 0 14px;
+  font: 800 20px/1.2 "Lake Rubik", system-ui, sans-serif;
+}
+.list header,
+.list-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.list header {
+  justify-content: space-between;
+}
+.list :is(button, .list-do a) {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--frost);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.list-do a,
+.list-in button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--frost) !important;
+  color: #1f3389 !important;
+  text-decoration: none;
+}
+.list-do form button {
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.list :is(button, a, input):focus-visible {
+  outline: 3px solid var(--ember);
+  outline-offset: 3px;
+}
+.list label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.list input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid rgb(211 240 247 / 0.5);
+  border-radius: 4px;
+  background: #0b1e2d;
+  color: #fff;
+  font: inherit;
+}
+.list input::placeholder {
+  color: rgb(211 240 247 / 0.6);
+}
+.list-in {
+  margin-top: 24px;
+}
+.list-in button {
+  width: 100%;
+  margin-top: 14px;
+}
+.list-in p {
+  color: #fff;
+  font-weight: 700;
+}
+.list-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 40px clamp(32px, 6vw, 80px);
+  margin: 40px 0 48px;
+}
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list-from li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.list-from i {
+  height: 6px;
+  min-width: 6px;
+  grid-column: 1 / -1;
+  background: #6fa8dc;
+}
+.list b,
+.list td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+.list-links {
+  margin-top: 10px !important;
+}
+.list-links li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.list-links button {
+  flex: none;
+  padding: 0 0 0 12px;
+  color: var(--ember);
+}
+.list code {
+  font: inherit;
+  overflow-wrap: anywhere;
+  color: #fff;
+}
+.list-table {
+  overflow-x: auto;
+}
+.list table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.list th {
+  font-size: 14px;
+  font-weight: 700;
+}
+.list :is(th, td) {
+  padding: 11px 20px 11px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .list-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

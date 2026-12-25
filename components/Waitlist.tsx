@@ -8,6 +8,12 @@ import { singIce } from "@/lib/sound";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 type ErrorKey = keyof (typeof COPY)["mn"]["errors"];
 
+/** Where the link was shared, from ?from=7k-bio (or the usual utm_source). */
+function cameFrom() {
+  const query = new URLSearchParams(location.search);
+  return (query.get("from") ?? query.get("utm_source"))?.trim().toLowerCase().slice(0, 60) || undefined;
+}
+
 export default function Waitlist() {
   const [lang, setLang] = useState<Lang>("mn");
   const [email, setEmail] = useState("");
@@ -69,7 +75,7 @@ export default function Waitlist() {
         body: JSON.stringify({
           email,
           lang,
-          source: new URLSearchParams(location.search).get("utm_source")?.slice(0, 60),
+          source: cameFrom(),
           website: trap.current?.value,
         }),
       });
@@ -91,7 +97,7 @@ export default function Waitlist() {
   }
 
   async function share() {
-    const url = `${location.origin}/${lang === "en" ? "?lang=en" : ""}`;
+    const url = `${location.origin}/?from=friend${lang === "en" ? "&lang=en" : ""}`;
     try {
       if (navigator.share) {
         await navigator.share({ title: t.name, url });

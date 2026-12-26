@@ -19,7 +19,6 @@ export default function Waitlist() {
   const [email, setEmail] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState<ErrorKey | null>(null);
-  const [count, setCount] = useState(0);
   const [sound, setSound] = useState(false);
   const [hint, setHint] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -40,10 +39,6 @@ export default function Waitlist() {
     }, () => setHint(false));
     lake.current = scene;
     if (new URLSearchParams(location.search).get("lang") === "en") setLang("en");
-    fetch("/api/lamp")
-      .then((r) => (r.ok ? (r.json() as Promise<{ count: number }>) : Promise.reject(r)))
-      .then((r) => scene.setCount(r.count))
-      .catch(() => undefined); // the lake simply stays dark
     return () => scene.destroy();
   }, []);
 
@@ -78,15 +73,13 @@ export default function Waitlist() {
           website: trap.current?.value,
         }),
       });
-      const result = (await response.json()) as { count?: number; error?: string };
-      if (!response.ok || result.count === undefined) {
+      const result = (await response.json()) as { ok?: boolean; error?: string };
+      if (!response.ok || !result.ok) {
         setError(result.error === "email" || result.error === "busy" ? result.error : "failed");
         setState("idle");
         return;
       }
-      setCount(result.count);
       setState("done");
-      lake.current?.setCount(result.count);
       lake.current?.join();
       if (soundRef.current) void crackIce(1);
     } catch {
@@ -160,7 +153,7 @@ export default function Waitlist() {
               <h2 ref={doneTitle} tabIndex={-1}>
                 {t.doneTitle}
               </h2>
-              <p>{t.doneText(count)}</p>
+              <p>{t.doneText}</p>
             </div>
             <button type="button" className="lake-share" onClick={share}>
               {copied ? t.copied : t.share}

@@ -1,6 +1,6 @@
 // The lake at night, seen from above. One runner is the visitor's own: grab it and
-// drag it, throw it so it slides, or tap the ice to send it somewhere. Every
-// sign-up is another lamp running the loop around the name frozen in the ice.
+// drag it, throw it so it slides, or tap the ice to send it somewhere. Fourteen
+// other lamps are running the loop around the name frozen in the ice.
 // Three layers: a small light map (2D) feeds the ice shader (WebGL), and runners,
 // footprints and cracks are drawn on top (2D).
 
@@ -14,7 +14,6 @@ type Step = Point & { a: number; born: number };
 type Box = { x: number; y: number; w: number; h: number };
 
 export type Lake = {
-  setCount(n: number): void;
   setLogo(nameUrl: string, mottoUrl: string): void;
   /** 0 to 1: how strongly the visitor's own lamp burns. */
   setPower(v: number): void;
@@ -57,7 +56,8 @@ void main(){
 }`;
 
 const TAU = Math.PI * 2;
-const MAX_LAMPS = 260;
+// Always the same, so the ice never shows how many people have joined.
+const OTHERS = 14;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const rand = (n: number) => {
   const s = Math.sin(n * 127.1 + 11.7) * 43758.5453;
@@ -141,7 +141,6 @@ export function startLake(
   let dpr = 1;
   let box: Box = { x: 0, y: 0, w: 1, h: 1 };
   let logo: HTMLCanvasElement | null = null;
-  let count = 0;
   let power = 0;
   let shownPower = 0;
   let joined = false;
@@ -285,10 +284,9 @@ export function startLake(
     return { x: W / 2 + sq(c) * rx * wob, y: box.y + box.h / 2 + sq(s) * ry * wob };
   }
   function lamp(i: number, now: number): Point {
-    const shown = Math.min(count, MAX_LAMPS);
-    const u = (i + rand(i) * 0.7) / Math.max(shown, 9) + (still ? 0 : now * 0.0000085);
+    const u = (i + rand(i) * 0.7) / OTHERS + (still ? 0 : now * 0.0000085);
     const p = loop(u % 1);
-    const spread = 7 + Math.min(26, shown * 0.16);
+    const spread = 7 + OTHERS * 0.16;
     return { x: p.x + (rand(i + 91) - 0.5) * spread * 2, y: p.y + (rand(i + 37) - 0.5) * spread * 2 };
   }
 
@@ -435,8 +433,7 @@ export function startLake(
 
     const small = W < 700;
     const wave = joined && !still ? Math.max(0, now - joinAt) / 2600 : 2;
-    const others = Math.min(count - (joined ? 1 : 0), MAX_LAMPS);
-    const lamps = Array.from({ length: Math.max(0, others) }, (_, i) => lamp(i, now));
+    const lamps = Array.from({ length: OTHERS }, (_, i) => lamp(i, now));
 
     // light map, a quarter of the size
     light.setTransform(1, 0, 0, 1, 0, 0);
@@ -446,7 +443,7 @@ export function startLake(
     light.fillRect(0, 0, lightCanvas.width, lightCanvas.height);
     light.setTransform(0.25, 0, 0, 0.25, 0, 0);
     light.globalCompositeOperation = "lighter";
-    const dim = 0.55 / (1 + others / 90);
+    const dim = 0.55 / (1 + OTHERS / 90);
     for (const p of lamps) sprite(light, pool, p.x, p.y, small ? 60 : 84, dim);
     const flicker = still ? 1 : 1 + 0.025 * Math.sin(now * 0.013) + 0.02 * Math.sin(now * 0.031);
     const reach = (small ? 150 : 235) * (1 + shownPower * 0.45) * flicker;
@@ -528,9 +525,7 @@ export function startLake(
     const size = small ? 1.05 : 1.35;
     lamps.forEach((p, i) => {
       const next = lamp(i, now + 400);
-      if (others < 120) {
-        body(p, Math.atan2(next.y - p.y, next.x - p.x), now * 0.009 + i * 2, size * 0.42, 0.9);
-      }
+      body(p, Math.atan2(next.y - p.y, next.x - p.x), now * 0.009 + i * 2, size * 0.42, 0.9);
     });
     if (!everGrabbed && !still) {
       // a quiet ring says: this one can be held
@@ -710,10 +705,6 @@ export function startLake(
 
   let logoAsk = 0;
   return {
-    setCount(n) {
-      count = n;
-      requestDraw();
-    },
     setLogo(nameUrl, mottoUrl) {
       const ask = ++logoAsk;
       void Promise.all([loadImage(nameUrl), loadImage(mottoUrl)]).then(([image, motto]) => {

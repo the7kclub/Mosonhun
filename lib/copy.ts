@@ -18,7 +18,7 @@ export const COPY = {
     sending: "Илгээж байна",
     note: 'Зөвхөн "Мөсөн Хүн 50"-ийн мэдээ илгээнэ. Хаягаа устгуулах бол',
     doneTitle: "Чи жагсаалтад нэгдлээ",
-    doneText: (n: number) => `Чиний гэрэл мөсөн дээр аслаа. Одоо нийт ${n} гэрэл асаж байна. Бүртгэл нээгдэхэд чам руу бичнэ.`,
+    doneText: "Чиний гэрэл мөсөн дээр аслаа. Бүртгэл нээгдэхэд чам руу бичнэ.",
     share: "Найздаа илгээх",
     copied: "Холбоосыг хуулсан",
     soundOn: "Дуу нээх",
@@ -44,8 +44,7 @@ export const COPY = {
     sending: "Joining",
     note: 'Only "Moson Hun 50" news. To have your email removed, write to',
     doneTitle: "You are on the waitlist",
-    doneText: (n: number) =>
-      `Your lamp is lit in the ice${n === 1 ? ", the first one" : `, one of ${n}`}. We will write when registration opens.`,
+    doneText: "Your lamp is lit in the ice. We will write when registration opens.",
     share: "Send to a friend",
     copied: "Link copied",
     soundOn: "Sound on",

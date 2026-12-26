@@ -21,11 +21,6 @@ type Sql = Awaited<ReturnType<typeof db>>;
 const reply = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
-async function countLamps(sql: Sql) {
-  const [row] = await sql<{ n: number }[]>`SELECT count(*)::int AS n FROM signups`;
-  return row.n;
-}
-
 // The visitor's address is only kept as a short-lived hash, never in the clear.
 async function overLimit(sql: Sql, request: Request) {
   const slot = Math.floor(Date.now() / HOUR_MS);
@@ -54,14 +49,6 @@ function failed(error: unknown) {
   return reply({ error: "failed" }, 500);
 }
 
-export async function GET() {
-  try {
-    return reply({ count: await countLamps(await db()) });
-  } catch (error) {
-    return failed(error);
-  }
-}
-
 export async function POST(request: Request) {
   if (fromElsewhere(request)) return reply({ error: "origin" }, 403);
   const parsed = Signup.safeParse(await request.json().catch(() => null));
@@ -76,8 +63,9 @@ export async function POST(request: Request) {
         VALUES (${email}, ${lang}, ${source ?? null})
         ON CONFLICT (email) DO NOTHING`;
     }
-    // Same answer for new and repeated emails, so nobody can test who signed up.
-    return reply({ count: await countLamps(sql) });
+    // Same answer for new and repeated emails, so nobody can test who signed up,
+    // and no total: how many people joined is only shown on /list.
+    return reply({ ok: true });
   } catch (error) {
     return failed(error);
   }

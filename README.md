@@ -14,7 +14,7 @@ Next.js on Vercel, with sign-ups in a Postgres database.
 
 ## See the emails
 
-Open `/list` on your site and type the password. It shows everyone who joined, how many came from each link, and a button that downloads the list for Excel.
+Open `/list` on your site and type the password. It shows everyone who joined, how many joined each day and how many came from each link. Search, filter or press a column name to sort. Copy and Download for Excel take only the people you see after filtering.
 
 The password is `LIST_PASSWORD` under Environment Variables in Vercel. Use at least 12 characters, and redeploy after you add or change it. Changing it signs everyone out.
 

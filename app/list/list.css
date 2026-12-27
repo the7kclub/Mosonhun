@@ -37,7 +37,7 @@
 .list header {
   justify-content: space-between;
 }
-.list :is(button, .list-do a) {
+.list button {
   min-height: 44px;
   padding: 0 18px;
   border: 0;
@@ -48,21 +48,19 @@
   font-weight: 700;
   cursor: pointer;
 }
-.list-do a,
+.list .list-main,
 .list-in button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   background: var(--frost) !important;
   color: #1f3389 !important;
-  text-decoration: none;
 }
-.list-do form button {
+.list .list-out,
+.list .list-copy,
+.list-found p button {
   padding: 0;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.list :is(button, a, input):focus-visible {
+.list :is(button, summary, input, select):focus-visible {
   outline: 3px solid var(--ember);
   outline-offset: 3px;
 }
@@ -72,7 +70,7 @@
   font-size: 14px;
   font-weight: 600;
 }
-.list input {
+.list :is(input, select) {
   width: 100%;
   height: 48px;
   padding: 0 14px;
@@ -96,27 +94,141 @@
   color: #fff;
   font-weight: 700;
 }
+.list button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.list header p {
+  margin: 6px 0 0;
+}
+.list-share {
+  max-width: 620px;
+  margin: 20px 0 32px;
+}
+.list-share summary {
+  display: inline-block;
+  padding: 10px 0;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.list-share label {
+  margin-top: 10px;
+}
+
+.list-filters {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr;
+  gap: 16px;
+}
+.list-filters :is(input, select) {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+}
+.list-filters select {
+  padding: 0 10px;
+}
+
 .list-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  gap: 40px clamp(32px, 6vw, 80px);
-  margin: 40px 0 48px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 36px clamp(32px, 6vw, 80px);
+  margin: 40px 0 36px;
+}
+.list-days {
+  position: relative;
+  display: flex;
+  height: 150px;
+  margin-top: 40px;
+  border-bottom: 1px solid rgb(211 240 247 / 0.4);
+}
+.list-days button {
+  flex: 1 1 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 1px;
+  border-radius: 0;
+}
+.list-days button i {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: #6fa8dc;
+}
+.list-days button[data-dim="true"] i {
+  opacity: 0.35;
+}
+.list-days button:hover i {
+  background: #a9cdf0;
+}
+.list-days output {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.list-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.list-found {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 8px;
+}
+.list-found p {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  font-weight: 700;
+}
+.list-more {
+  margin-top: 16px;
+  border: 1px solid rgb(211 240 247 / 0.5) !important;
 }
 .list ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.list-from li {
+.list-from {
+  max-height: 264px;
+  overflow-y: auto;
+}
+.list-from button {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
   gap: 2px 16px;
-  margin-bottom: 12px;
+  width: 100%;
+  padding: 0 8px;
+  text-align: left;
+  font-weight: 500;
   overflow-wrap: anywhere;
+}
+.list-from button:hover {
+  background: rgb(211 240 247 / 0.07);
+}
+.list-from button[aria-pressed="true"] {
+  background: rgb(211 240 247 / 0.16);
 }
 .list-from i {
   height: 6px;
-  min-width: 6px;
+  border-radius: 0 4px 4px 0;
   grid-column: 1 / -1;
   background: #6fa8dc;
 }
@@ -152,9 +264,20 @@
   border-collapse: collapse;
   text-align: left;
 }
-.list th {
+.list th button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
   font-size: 14px;
-  font-weight: 700;
+}
+.list th svg {
+  width: 9px;
+  height: 13px;
+  fill: currentColor;
+}
+.list .list-table th {
+  padding: 0 20px 0 0;
 }
 .list :is(th, td) {
   padding: 11px 20px 11px 0;
@@ -164,5 +287,11 @@
 @media (max-width: 760px) {
   .list-top {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .list-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .list-filters label:first-child {
+    grid-column: 1 / -1;
   }
 }
